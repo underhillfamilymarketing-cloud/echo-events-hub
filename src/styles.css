@@ -6,7 +6,7 @@
 
 @theme inline {
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Unbounded", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Manrope", ui-sans-serif, system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 6px);
   --radius-md: calc(var(--radius) - 3px);
   --radius-lg: var(--radius);
@@ -117,11 +117,11 @@
 .dark {
   color-scheme: dark;
 
-  --background: oklch(0.175 0.03 285);
+  --background: oklch(0.16 0.012 275);
   --foreground: oklch(0.96 0.008 290);
-  --card: oklch(0.235 0.034 285);
-  --elevated: oklch(0.275 0.036 285);
-  --popover: oklch(0.235 0.034 285);
+  --card: oklch(0.205 0.014 275);
+  --elevated: oklch(0.255 0.016 275);
+  --popover: oklch(0.205 0.014 275);
   --primary: oklch(0.96 0.008 290);
   --primary-foreground: oklch(0.2 0.05 285);
   --secondary: oklch(0.29 0.036 285);
@@ -191,6 +191,12 @@
   background-image: var(--gradient-brand);
 }
 
+/* Buttons: the brand gradient without its light end, so white text stays readable. */
+@utility action-bg {
+  background-image: linear-gradient(135deg, var(--brand-4), var(--brand-2));
+  color: white;
+}
+
 @utility shadow-float {
   box-shadow: var(--shadow-float);
 }
@@ -237,54 +243,62 @@
     color: color-mix(in oklab, var(--p) 58%, var(--foreground));
   }
 
-  /* ---------- Top bar ---------- */
-  .month-title {
-    overflow: hidden;
-    font-family: var(--font-display);
-    font-size: clamp(0.7rem, 4vw, 1.5rem);
-    font-weight: 700;
-    line-height: 1.2;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  /* ---------- Cards and top bar ---------- */
+  .app-shell-bg {
+    background:
+      radial-gradient(circle at 18% 0%, oklch(0.72 0.19 300 / 0.12), transparent 26rem),
+      radial-gradient(circle at 86% 6%, oklch(0.78 0.17 45 / 0.1), transparent 22rem),
+      var(--background);
   }
 
-  @media (max-width: 359px) {
-    .month-title {
-      font-family: var(--font-sans);
-      font-size: 0.95rem;
-    }
+  .surface-card,
+  .day-card,
+  .calendar-topbar {
+    border: 1px solid var(--border);
+    border-radius: 1.25rem;
+    background: var(--card);
+    box-shadow: var(--shadow-soft);
   }
 
-  .mobile-brand-row {
-    padding-top: calc(0.75rem + var(--safe-top));
+  .calendar-topbar {
+    padding-inline: 1.25rem;
   }
 
   @media (max-width: 1023px) {
-    .month-bar {
+    .calendar-topbar {
       position: sticky;
-      top: var(--safe-top);
+      top: 0;
       z-index: 30;
+      padding: var(--safe-top) 1rem 0;
+      border-width: 0 0 1px;
+      border-radius: 0;
       background: var(--background);
     }
 
-    /* Covers the area behind the phone's status bar while scrolling. */
-    .month-bar::before {
-      content: "";
-      position: absolute;
-      inset-inline: 0;
-      bottom: 100%;
-      height: var(--safe-top);
-      background: inherit;
+    .mobile-main {
+      padding-bottom: calc(7rem + env(safe-area-inset-bottom));
     }
   }
 
-  .month-nav-button {
+  .month-title {
+    min-width: 0;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .month-nav-button,
+  .day-add-button {
     display: grid;
     flex-shrink: 0;
     place-items: center;
-    width: 2.5rem;
+    width: 2.75rem;
     height: 2.75rem;
-    border-radius: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 0.875rem;
+    background: var(--elevated);
   }
 
   .bar-button {
@@ -293,50 +307,52 @@
     justify-content: center;
     gap: 0.5rem;
     height: 2.75rem;
-    padding-inline: 0.875rem;
-    border: 1px solid var(--input);
-    border-radius: 0.75rem;
-    background: var(--card);
+    padding-inline: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background-color: var(--card);
     font-size: 0.875rem;
     font-weight: 700;
     white-space: nowrap;
   }
 
-  .bar-button-primary {
-    border-color: transparent;
-    background: var(--primary);
-    color: var(--primary-foreground);
-  }
-
   .view-switch {
     display: flex;
-    height: 2.75rem;
-    padding: 0.2rem;
-    border-radius: 0.75rem;
-    background: var(--elevated);
+    padding: 0.25rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--card);
   }
 
   .view-switch button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    min-width: 2.35rem;
-    padding-inline: 0.6rem;
-    border-radius: 0.58rem;
-    color: var(--muted-foreground);
-    font-size: 0.875rem;
-    font-weight: 700;
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 999px;
   }
 
   .view-switch button[aria-pressed="true"] {
-    background: var(--card);
-    box-shadow: 0 1px 3px oklch(0.21 0.05 285 / 0.18);
-    color: var(--foreground);
+    background-image: linear-gradient(135deg, var(--brand-4), var(--brand-2));
+    color: white;
   }
 
-  .dark .view-switch button[aria-pressed="true"] {
-    background: var(--accent);
+  .mobile-bottom-nav {
+    position: fixed;
+    inset-inline: 0.5rem;
+    bottom: calc(
+      0.5rem +
+        max(
+          env(safe-area-inset-bottom),
+          var(--tg-content-safe-area-inset-bottom, 0px),
+          var(--echo-tg-content-safe-bottom, 0px)
+        )
+    );
+    z-index: 40;
+    border: 1px solid var(--border);
+    border-radius: 1.35rem;
+    background: var(--card);
+    box-shadow: var(--shadow-float);
   }
 
   /* ---------- Projects ---------- */
@@ -345,31 +361,40 @@
     flex-shrink: 0;
     align-items: center;
     gap: 0.55rem;
-    min-height: 2.5rem;
-    padding-inline: 0.875rem;
-    border-radius: 0.75rem;
+    min-height: 2.6rem;
+    padding-inline: 0.5rem 1rem;
+    border: 1.5px solid color-mix(in oklab, var(--p, var(--border)) 45%, transparent);
+    border-radius: 999px;
     background: var(--card);
     font-size: 0.875rem;
     font-weight: 600;
     white-space: nowrap;
   }
 
+  .project-chip-all {
+    padding-inline: 1rem;
+    border-color: var(--border);
+  }
+
   .project-chip-row {
     width: 100%;
-    padding-inline: 0.75rem;
-    background: transparent;
   }
 
   .project-chip[aria-pressed="true"] {
-    background: var(--primary);
-    color: var(--primary-foreground);
+    border-color: var(--p);
+    background: color-mix(in oklab, var(--p) 28%, var(--card));
+  }
+
+  .project-chip-all[aria-pressed="true"] {
+    border-color: transparent;
+    background: linear-gradient(135deg, var(--brand-4), var(--brand-2)) border-box;
+    color: white;
   }
 
   .project-dot {
     width: 0.7rem;
     height: 0.7rem;
-    flex-shrink: 0;
-    border-radius: 0.22rem;
+    border-radius: 999px;
     background: var(--p);
   }
 
@@ -377,13 +402,12 @@
     display: grid;
     flex-shrink: 0;
     place-items: center;
-    width: 3.25rem;
-    height: 2rem;
-    padding: 0.2rem 0.3rem;
+    width: 3rem;
+    height: 1.8rem;
+    padding: 0.2rem 0.4rem;
     overflow: hidden;
-    border-radius: 0.45rem;
+    border-radius: 999px;
     background: white;
-    box-shadow: 0 0 0 1px color-mix(in oklab, var(--p, var(--border)) 45%, transparent);
   }
 
   .project-logo img {
@@ -400,118 +424,91 @@
 
   .project-logo-none {
     background: transparent;
-    box-shadow: none;
   }
 
-  /* ---------- Day list ---------- */
-  .day-row {
-    display: grid;
-    grid-template-columns: 3.25rem minmax(0, 1fr);
-    gap: 0.75rem;
-    padding-block: 0.75rem 1.25rem;
-    border-top: 1px solid var(--border);
+  /* ---------- Day cards ---------- */
+  .day-card {
+    padding: 0.75rem;
+    scroll-margin-block: 11rem 6rem;
   }
 
-  /* On phones a day opens a bit above the middle, so what comes next is visible too. */
-  @media (max-width: 767px) {
-    .day-row {
-      scroll-margin-bottom: 12rem;
-    }
-  }
-
-  .day-list > .day-row:first-child {
-    border-top: 0;
-  }
-
-  .day-row-free {
-    padding-block: 0.75rem;
-  }
-
-  .day-date {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.35rem;
+  .day-card-today {
+    border-color: var(--today);
   }
 
   .day-number {
-    display: grid;
-    place-items: center;
-    width: 3.25rem;
-    height: 2.75rem;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.875rem;
+    background: var(--elevated);
     font-family: var(--font-display);
-    font-size: 1.65rem;
+    font-size: 1.15rem;
     font-weight: 700;
-    line-height: 1;
+    line-height: 1.05;
     font-variant-numeric: tabular-nums;
   }
 
   .day-number-today {
-    height: 3.25rem;
-    border-radius: 1rem;
     background-image: linear-gradient(135deg, var(--brand-4), var(--brand-2));
     color: white;
   }
 
-  .free-days {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(2.6rem, 1fr));
-    gap: 0.3rem;
-  }
-
-  .free-day {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 3rem;
-    border-radius: 0.65rem;
-    background: var(--elevated);
-    color: var(--muted-foreground);
-    line-height: 1.25;
-  }
-
-  .free-day-weekend {
-    background: color-mix(in oklab, var(--elevated) 78%, var(--foreground) 8%);
-  }
-
-  .free-day-action {
-    border: 1px dashed color-mix(in oklab, var(--foreground) 38%, transparent);
-    background: var(--card);
-    color: var(--foreground);
-  }
-
   /* ---------- Event ---------- */
   .event-card {
-    display: grid;
-    grid-template-columns: 3.1rem minmax(0, 1fr) auto;
-    align-items: start;
+    display: flex;
+    align-items: stretch;
     gap: 0.75rem;
     width: 100%;
-    padding: 0.875rem 1rem;
-    border-radius: 0.875rem;
-    background: color-mix(in oklab, var(--p) var(--tint), var(--card));
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 0.95rem;
+    background: color-mix(in oklab, var(--elevated) 55%, var(--card));
     text-align: left;
-    transition: background-color 140ms ease;
+    transition: border-color 140ms ease;
   }
 
-  .event-card-when {
-    padding-top: 0.05rem;
-    font-size: 1rem;
+  .event-card-dated {
+    background: var(--card);
+  }
+
+  .event-card-stripe {
+    width: 0.25rem;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: var(--p);
+  }
+
+  .event-card-title-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+  }
+
+  .event-time-badge {
+    flex-shrink: 0;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background: var(--accent);
+    font-size: 0.875rem;
     font-weight: 800;
-    line-height: 1.375;
     font-variant-numeric: tabular-nums;
   }
 
   .event-card-logo {
     align-self: center;
-    width: 4.25rem;
-    height: 3.25rem;
-    padding: 0.35rem;
+    width: 4rem;
+    height: 3rem;
+    padding: 0.3rem;
     border-radius: 0.65rem;
   }
 
-  .event-card-logo.project-logo-full {
+  .event-card .event-card-logo.project-logo-full {
     padding: 0;
   }
 
@@ -519,44 +516,12 @@
     display: none;
   }
 
-  .event-card.event-card-dated {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.25rem 0.75rem;
-  }
-
-  .event-card-dated .event-card-when {
-    grid-column: 1 / -1;
-  }
-
-  /* On phones the logo sits under the time, so titles keep the full width. */
-  @media (max-width: 767px) {
-    .event-card:not(.event-card-dated) {
-      grid-template: auto 1fr / 3.5rem minmax(0, 1fr);
-      row-gap: 0.4rem;
+  @media (min-width: 768px) {
+    .event-card-title-row {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 0.6rem;
     }
-
-    .event-card:not(.event-card-dated) > :nth-child(2) {
-      grid-row: span 2;
-    }
-
-    .event-card:not(.event-card-dated) .event-card-logo {
-      grid-area: 2 / 1;
-      align-self: start;
-      width: 3.5rem;
-      height: 2.6rem;
-      padding: 0.25rem;
-      border-radius: 0.5rem;
-    }
-
-    .event-card .event-card-logo.project-logo-full {
-      padding: 0;
-    }
-  }
-
-  .event-card-dated .event-card-when {
-    display: flex;
-    gap: 0.5rem;
-    font-size: 0.875rem;
   }
 
   /* ---------- Month grid ---------- */
@@ -583,11 +548,11 @@
     min-height: 3.6rem;
     padding: 0.35rem 0.2rem;
     border-radius: 0.7rem;
-    background: var(--card);
+    background: color-mix(in oklab, var(--elevated) 55%, var(--card));
   }
 
   .month-cell-weekend {
-    background: color-mix(in oklab, var(--card) 45%, var(--elevated));
+    background: var(--elevated);
   }
 
   .month-cell-blank {
@@ -634,6 +599,7 @@
   .month-event-logo {
     width: 2.75rem;
     height: 1.6rem;
+    border-radius: 0.4rem;
   }
 
   /* ---------- Event details ---------- */
@@ -687,26 +653,6 @@
   }
 
   @media (min-width: 768px) {
-    .day-row {
-      grid-template-columns: 5rem minmax(0, 1fr);
-      gap: 1.25rem;
-    }
-
-    .day-number {
-      width: 4rem;
-      height: 3rem;
-      font-size: 2.1rem;
-    }
-
-    .day-number-today {
-      width: 4rem;
-      height: 4rem;
-    }
-
-    .event-card {
-      grid-template-columns: 5rem minmax(0, 1fr) auto;
-    }
-
     .month-grid {
       gap: 0.4rem;
     }
@@ -749,19 +695,16 @@
   }
 
   @media (hover: hover) {
-    .bar-button:not(.bar-button-primary):hover,
-    .free-day-action:hover {
-      border-color: var(--foreground);
-      border-style: solid;
+    .bar-button:not(.action-bg):hover,
+    .month-nav-button:hover,
+    .day-add-button:hover,
+    .event-card:hover,
+    button.day-card:hover {
+      border-color: color-mix(in oklab, var(--foreground) 45%, transparent);
     }
 
-    .month-nav-button:hover,
     .project-chip:not([aria-pressed="true"]):hover {
       background: var(--elevated);
-    }
-
-    .event-card:hover {
-      background: color-mix(in oklab, var(--p) calc(var(--tint) + 10%), var(--card));
     }
 
     .month-event:hover {

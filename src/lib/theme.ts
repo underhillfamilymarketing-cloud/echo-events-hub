@@ -1,7 +1,7 @@
 export type Theme = "light" | "dark";
 
 const STORAGE_KEY = "echo-theme";
-const SURFACE: Record<Theme, string> = { light: "#f3f2f9", dark: "#12101f" };
+const SURFACE: Record<Theme, string> = { light: "#f3f2f9", dark: "#0c0d12" };
 
 /** Runs in <head> before the first paint, so the dark theme never flashes light. */
 export const THEME_INIT_SCRIPT = `try{if(localStorage.getItem("${STORAGE_KEY}")==="dark")document.documentElement.classList.add("dark")}catch(e){}`;

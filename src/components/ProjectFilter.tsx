@@ -19,7 +19,9 @@ export function ProjectFilter({ selected, onToggle, onReset, vertical, counts }:
   return (
     <div
       className={cn(
-        vertical ? "flex flex-col gap-0.5" : "no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4",
+        vertical
+          ? "flex flex-col gap-1.5"
+          : "no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1",
       )}
     >
       <button
@@ -27,7 +29,7 @@ export function ProjectFilter({ selected, onToggle, onReset, vertical, counts }:
         aria-pressed={all}
         data-project-id="all"
         onClick={onReset}
-        className={cn("project-chip", vertical && "project-chip-row")}
+        className={cn("project-chip project-chip-all", vertical && "project-chip-row")}
       >
         <span className="flex-1 text-left">Усі проєкти</span>
         {vertical && total > 0 ? <span className="tabular-nums">{total}</span> : null}

@@ -50,7 +50,7 @@ export function MonthGrid({
 
   return (
     <div>
-      <div className="month-grid">
+      <div className="surface-card month-grid p-2.5 sm:p-4">
         {WEEKDAYS_SHORT.map((weekday) => (
           <div key={weekday} className="month-weekday">
             {weekday}

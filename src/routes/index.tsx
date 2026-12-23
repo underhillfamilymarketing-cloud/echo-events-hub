@@ -36,7 +36,7 @@ import {
   pluralEvents,
   todayISO,
 } from "@/lib/date-utils";
-import { DayList } from "@/components/DayList";
+import { DayRow } from "@/components/DayRow";
 import { EventCard } from "@/components/EventCard";
 import { EventDetails } from "@/components/EventDetails";
 import { LaunchIntro } from "@/components/LaunchIntro";
@@ -330,67 +330,32 @@ function EchoEvents() {
 
   const isSearching = tab === "search" || (term.trim().length > 1 && tab !== "upcoming");
 
-  const editButton = (
-    <button
-      type="button"
-      onClick={isAuthorized ? handleLogout : () => setAuthOpen(true)}
-      className={cn("bar-button", !isAuthorized && "bar-button-primary")}
-    >
-      {isAuthorized ? <LogOut className="size-4" /> : <LockKeyhole className="size-4" />}
-      {isAuthorized ? "Вийти" : "Редагувати"}
-    </button>
-  );
-
-  const todayButton = (
-    <button type="button" onClick={() => goToDay(todayISO())} className="bar-button">
-      Сьогодні
-    </button>
-  );
-
-  const viewSwitch = (
-    <div className="view-switch" role="group" aria-label="Вигляд календаря">
-      <button
-        type="button"
-        onClick={() => changeView("days")}
-        aria-label="Режим по днях"
-        aria-pressed={view === "days"}
-        title="Режим по днях"
-      >
-        <List className="size-4" /> <span className="hidden xl:inline">Дні</span>
-      </button>
-      <button
-        type="button"
-        onClick={() => changeView("grid")}
-        aria-label="Режим сітки"
-        aria-pressed={view === "grid"}
-        title="Режим сітки"
-      >
-        <LayoutGrid className="size-4" /> <span className="hidden xl:inline">Сітка</span>
-      </button>
-    </div>
-  );
-
   return (
-    <div className="mobile-shell min-h-screen bg-background">
-      <div className="mx-auto flex w-full max-w-[90rem] lg:gap-8 lg:px-8">
+    <div className="app-shell-bg min-h-screen">
+      <div className="mx-auto flex w-full max-w-7xl lg:gap-6 lg:px-6 lg:py-6">
         {/* Desktop sidebar */}
-        <aside className="no-scrollbar sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-7 overflow-y-auto py-7 lg:flex">
-          <div className="flex items-center justify-between pl-3">
-            <BrandLockup size="desktop" />
-            <ThemeToggle />
+        <aside className="hidden w-80 shrink-0 flex-col gap-4 lg:flex">
+          <div className="surface-card p-4">
+            <div className="flex items-center justify-between">
+              <BrandLockup size="desktop" />
+              <ThemeToggle />
+            </div>
+            <p className="mt-3 text-sm text-muted-foreground">
+              Спільний календар подій агенції. Зміни бачать усі, миттєво.
+            </p>
+            {isAuthorized ? (
+              <button
+                type="button"
+                onClick={() => openAdd(today)}
+                className="action-bg mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl font-bold"
+              >
+                <Plus className="size-5" /> Нова подія
+              </button>
+            ) : null}
           </div>
-          {isAuthorized ? (
-            <button
-              type="button"
-              onClick={() => openAdd(today)}
-              className="flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-primary font-bold text-primary-foreground"
-            >
-              <Plus className="size-5" /> Нова подія
-            </button>
-          ) : null}
 
-          <section>
-            <h2 className="mb-2 px-3 text-sm font-extrabold">Проєкти</h2>
+          <section className="surface-card p-4">
+            <h2 className="mb-3 text-sm font-extrabold text-muted-foreground">Проєкти</h2>
             <ProjectFilter
               vertical
               counts={projectCounts}
@@ -400,10 +365,12 @@ function EchoEvents() {
             />
           </section>
 
-          <section>
-            <h2 className="mb-2 px-3 text-sm font-extrabold">Найближчі</h2>
+          <section className="surface-card p-4">
+            <h2 className="mb-3 flex items-center gap-2 text-sm font-extrabold text-muted-foreground">
+              <Sparkles className="size-4" /> Найближчі
+            </h2>
             {upcoming.length === 0 ? (
-              <p className="px-3 text-sm text-muted-foreground">Найближчих подій немає</p>
+              <p className="text-sm text-muted-foreground">Найближчих подій немає</p>
             ) : (
               <div className="flex flex-col gap-2">
                 {upcoming.slice(0, 8).map((e) => (
@@ -415,62 +382,95 @@ function EchoEvents() {
         </aside>
 
         {/* Main */}
-        <main className="mobile-main min-w-0 flex-1 lg:pb-16">
-          <header className="contents bg-background lg:sticky lg:top-0 lg:z-30 lg:block">
-            <h1 className="sr-only">ECHO Events — календар подій</h1>
-            <div className="mobile-brand-row flex items-center justify-between gap-2 px-4 lg:hidden">
-              <BrandLockup size="mobile" />
+        <main className="mobile-main min-w-0 flex-1 lg:pb-0">
+          <header className="calendar-topbar">
+            <div className="flex items-center justify-between gap-3 py-2.5 lg:py-4">
+              <div className="lg:hidden">
+                <BrandLockup size="mobile" />
+              </div>
+              <div className="hidden lg:block">
+                <h1 className="font-display text-2xl font-bold">
+                  <span className="gradient-text">ECHO</span> Events
+                </h1>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {isAuthorized ? "Режим редагування" : "Режим перегляду"}
+                  {monthQuery.isSuccess ? ` · ${pluralEvents(shownCount)}` : ""}
+                </p>
+              </div>
               <div className="flex items-center gap-2">
-                {editButton}
-                {viewSwitch}
-              </div>
-            </div>
-
-            <div className="month-bar flex items-center justify-between gap-3 px-4 py-2 lg:px-0 lg:pb-0 lg:pt-7">
-              <div className="flex min-w-0 items-center gap-1 lg:gap-2">
                 <button
                   type="button"
-                  onClick={() => shiftMonth(-1)}
-                  aria-label="Попередній місяць"
-                  className="month-nav-button -ml-2 lg:ml-0"
+                  onClick={isAuthorized ? handleLogout : () => setAuthOpen(true)}
+                  className={cn("bar-button", !isAuthorized && "action-bg border-transparent")}
                 >
-                  <ChevronLeft className="size-5" />
+                  {isAuthorized ? (
+                    <LogOut className="size-4" />
+                  ) : (
+                    <LockKeyhole className="size-4" />
+                  )}
+                  {isAuthorized ? "Вийти" : "Редагувати"}
                 </button>
-                <h2 className="month-title">{monthLabel(year, month)}</h2>
                 <button
                   type="button"
-                  onClick={() => shiftMonth(1)}
-                  aria-label="Наступний місяць"
-                  className="month-nav-button"
+                  onClick={() => goToDay(todayISO())}
+                  className="bar-button max-lg:hidden"
                 >
-                  <ChevronRight className="size-5" />
+                  Сьогодні
                 </button>
-              </div>
-              <div className="lg:hidden">{todayButton}</div>
-              <div className="hidden items-center gap-2 lg:flex">
-                {editButton}
-                {todayButton}
-                {viewSwitch}
+                <div className="view-switch" role="group" aria-label="Вигляд календаря">
+                  <button
+                    type="button"
+                    onClick={() => changeView("days")}
+                    aria-label="Режим по днях"
+                    aria-pressed={view === "days"}
+                    title="Режим по днях"
+                  >
+                    <List className="size-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => changeView("grid")}
+                    aria-label="Режим сітки"
+                    aria-pressed={view === "grid"}
+                    title="Режим сітки"
+                  >
+                    <LayoutGrid className="size-4" />
+                  </button>
+                </div>
               </div>
             </div>
 
-            <div className="hidden items-center gap-5 pb-4 pt-4 lg:flex">
-              <div className="flex-1">
-                <SearchInput
-                  value={term}
-                  onChange={(value) => {
-                    setTerm(value);
-                    setTab("calendar");
-                  }}
-                />
-              </div>
-              <p className="shrink-0 text-sm font-semibold text-muted-foreground">
-                {monthQuery.isSuccess ? `${pluralEvents(shownCount)} · ` : ""}
-                {isAuthorized ? "Режим редагування" : "Режим перегляду"}
-              </p>
+            <div className="flex items-center justify-between gap-2 border-t border-border py-2 lg:py-3">
+              <button
+                type="button"
+                onClick={() => shiftMonth(-1)}
+                aria-label="Попередній місяць"
+                className="month-nav-button"
+              >
+                <ChevronLeft className="size-5" />
+              </button>
+              <h2 className="month-title">{monthLabel(year, month)}</h2>
+              <button
+                type="button"
+                onClick={() => shiftMonth(1)}
+                aria-label="Наступний місяць"
+                className="month-nav-button"
+              >
+                <ChevronRight className="size-5" />
+              </button>
             </div>
 
-            <div className="px-4 pb-3 pt-1 lg:hidden">
+            <div className="hidden pb-4 lg:block">
+              <SearchInput
+                value={term}
+                onChange={(value) => {
+                  setTerm(value);
+                  setTab("calendar");
+                }}
+              />
+            </div>
+
+            <div className="pb-2 lg:hidden">
               <ProjectFilter
                 selected={selectedProjects}
                 onToggle={toggleProject}
@@ -479,10 +479,10 @@ function EchoEvents() {
             </div>
           </header>
 
-          <div className="calendar-content px-4 pt-3 lg:px-0 lg:pt-4">
+          <div className="px-3.5 pt-3.5 lg:px-0 lg:pt-4">
             {isSearching ? (
-              <div className="flex flex-col gap-2">
-                <div className="mb-2 lg:hidden">
+              <div className="flex flex-col gap-2.5">
+                <div className="lg:hidden">
                   <SearchInput value={term} onChange={setTerm} />
                 </div>
                 {debounced.trim().length < 2 ? (
@@ -498,7 +498,7 @@ function EchoEvents() {
                 )}
               </div>
             ) : tab === "upcoming" ? (
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-2.5">
                 {upcoming.length === 0 ? (
                   <EmptyState text="Найближчих подій немає" />
                 ) : (
@@ -520,40 +520,39 @@ function EchoEvents() {
                 </button>
               </EmptyState>
             ) : view === "days" ? (
-              <>
-                <DayList
-                  days={days}
-                  eventsByDay={eventsByDay}
-                  todayIso={today}
-                  canEdit={isAuthorized}
-                  onAdd={openAdd}
-                  onOpen={openEvent}
-                />
+              <div className="flex flex-col gap-2.5">
+                {days.map((iso) => (
+                  <DayRow
+                    key={iso}
+                    iso={iso}
+                    events={eventsByDay.get(iso) ?? []}
+                    isToday={iso === today}
+                    canEdit={isAuthorized}
+                    onAdd={openAdd}
+                    onOpen={openEvent}
+                  />
+                ))}
                 {showNextEvent ? (
-                  <section className="day-row" aria-label="Наступна подія">
-                    <div className="day-date">
-                      <span className="day-number">{dayNumber(nextEvent.event_date)}</span>
-                      <span className="text-sm font-bold">
+                  <button
+                    type="button"
+                    onClick={() => goToDay(nextEvent.event_date)}
+                    className="day-card flex w-full items-center gap-3 text-left"
+                  >
+                    <span className="day-number">
+                      {dayNumber(nextEvent.event_date)}
+                      <span className="text-[0.7rem]">
                         {formatDayMonth(nextEvent.event_date).split(" ")[1]?.slice(0, 3)}
                       </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => goToDay(nextEvent.event_date)}
-                      className="flex w-full min-w-0 items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-left hover:border-foreground"
-                    >
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-semibold text-muted-foreground">
-                          Наступна подія
-                        </span>
-                        <span className="line-clamp-2 font-bold">{cleanText(nextEvent.title)}</span>
-                      </span>
-                      <ProjectLogo id={nextEvent.project} />
-                      <ArrowRight className="size-5 shrink-0" />
-                    </button>
-                  </section>
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm text-muted-foreground">Наступна подія</span>
+                      <span className="line-clamp-2 font-bold">{cleanText(nextEvent.title)}</span>
+                    </span>
+                    <ProjectLogo id={nextEvent.project} />
+                    <ArrowRight className="size-5 shrink-0" />
+                  </button>
                 ) : null}
-              </>
+              </div>
             ) : (
               <MonthGrid
                 year={year}
@@ -570,13 +569,16 @@ function EchoEvents() {
       </div>
 
       {/* Mobile bottom nav */}
-      <nav className="mobile-bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card pb-safe lg:hidden">
+      <nav className="mobile-bottom-nav lg:hidden">
         <div className="mx-auto grid max-w-lg grid-cols-5 items-center px-1">
           <NavButton
             active={tab === "calendar" && !isSearching}
             icon={<CalendarDays className="size-5" />}
             label="Календар"
-            onClick={showCalendar}
+            onClick={() =>
+              // A second tap on the open calendar returns to today.
+              tab === "calendar" && !isSearching ? goToDay(todayISO()) : showCalendar()
+            }
           />
           <NavButton
             active={tab === "search"}
@@ -589,9 +591,9 @@ function EchoEvents() {
               type="button"
               onClick={() => openAdd(today)}
               aria-label="Додати подію"
-              className="grid size-14 place-items-center rounded-2xl bg-primary text-primary-foreground transition-transform active:scale-95"
+              className="action-bg -mt-6 grid size-16 place-items-center rounded-full shadow-glow transition-transform active:scale-95"
             >
-              {isAuthorized ? <Plus className="size-7" /> : <LockKeyhole className="size-6" />}
+              {isAuthorized ? <Plus className="size-7" /> : <LockKeyhole className="size-7" />}
             </button>
           </div>
           <NavButton
@@ -625,7 +627,7 @@ function EchoEvents() {
             <div className="mt-4">
               <ThemeToggle showLabel />
             </div>
-            <div className="sticky bottom-0 bg-card py-4">
+            <div className="sticky -bottom-6 -mb-6 bg-card pb-6 pt-4">
               <button
                 type="button"
                 onClick={() => setFiltersOpen(false)}
@@ -833,7 +835,7 @@ function BrandLockup({ size }: { size: "desktop" | "mobile" }) {
       <img
         src="/icon-192.png"
         alt=""
-        className={cn("rounded-xl", size === "desktop" ? "size-11" : "size-9")}
+        className={cn("rounded-xl", size === "desktop" ? "size-10" : "size-9")}
       />
       <div
         className={cn(
@@ -842,7 +844,9 @@ function BrandLockup({ size }: { size: "desktop" | "mobile" }) {
         )}
       >
         <span className="gradient-text">ECHO</span>
-        <span className="block pt-1">Events</span>
+        <span className="block pt-1 font-sans text-[0.7rem] font-bold text-muted-foreground">
+          Events
+        </span>
       </div>
     </div>
   );
