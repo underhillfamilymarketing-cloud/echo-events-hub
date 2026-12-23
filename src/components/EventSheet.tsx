@@ -14,6 +14,7 @@ import {
 import { PROJECTS } from "@/lib/projects";
 import { createEvent, deleteEvent, updateEvent, type EventRow } from "@/lib/events";
 import { cn } from "@/lib/utils";
+import { ProjectLogo } from "./ProjectLogo";
 
 type Props = {
   open: boolean;
@@ -51,7 +52,7 @@ export function EventSheet({ open, onOpenChange, date, event, onSaved }: Props) 
             description: event.description ?? "",
             link: event.link ?? "",
           }
-        : { ...emptyForm, event_date: date, event_time: "09:00" },
+        : { ...emptyForm, event_date: date },
     );
   }, [open, event, date]);
 
@@ -175,18 +176,21 @@ export function EventSheet({ open, onOpenChange, date, event, onSaved }: Props) 
                 <label htmlFor="project" className={labelClass}>
                   Проєкт
                 </label>
-                <select
-                  id="project"
-                  value={form.project}
-                  onChange={(e) => set("project", e.target.value)}
-                  className={fieldClass}
-                >
-                  {PROJECTS.map((project) => (
-                    <option key={project.id} value={project.id}>
-                      {project.name}
-                    </option>
-                  ))}
-                </select>
+                <div className="flex items-center gap-3">
+                  <select
+                    id="project"
+                    value={form.project}
+                    onChange={(e) => set("project", e.target.value)}
+                    className={cn(fieldClass, "min-w-0 flex-1")}
+                  >
+                    {PROJECTS.map((project) => (
+                      <option key={project.id} value={project.id}>
+                        {project.name}
+                      </option>
+                    ))}
+                  </select>
+                  <ProjectLogo id={form.project} className="event-card-logo" />
+                </div>
               </div>
 
               <div className="event-editor-date-grid grid grid-cols-2 gap-3">
@@ -204,7 +208,7 @@ export function EventSheet({ open, onOpenChange, date, event, onSaved }: Props) 
                 </div>
                 <div>
                   <label htmlFor="time" className={labelClass}>
-                    Час
+                    Час, якщо відомий
                   </label>
                   <input
                     id="time"

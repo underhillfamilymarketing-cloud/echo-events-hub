@@ -4,6 +4,7 @@ import type { EventRow } from "@/lib/events";
 import { getProject } from "@/lib/projects";
 import { cleanText, formatLongDate, formatTime } from "@/lib/date-utils";
 import { cn } from "@/lib/utils";
+import { ProjectLogo } from "./ProjectLogo";
 
 type Props = {
   event: EventRow;
@@ -44,6 +45,7 @@ export function EventCard({ event, onClick, showDate = false }: Props) {
           ) : null}
         </span>
       </span>
+      <ProjectLogo id={project.id} className="event-card-logo" />
     </button>
   );
 }

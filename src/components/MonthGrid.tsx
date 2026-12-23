@@ -13,6 +13,7 @@ import {
 } from "@/lib/date-utils";
 import { cn } from "@/lib/utils";
 import { DayRow } from "./DayRow";
+import { ProjectLogo } from "./ProjectLogo";
 
 type Props = {
   year: number;
@@ -109,6 +110,7 @@ export function MonthGrid({
                       style={{ "--p": getProject(event.project).color } as CSSProperties}
                       className="month-event"
                     >
+                      <ProjectLogo id={event.project} className="month-event-logo" />
                       <span className="line-clamp-2">{title}</span>
                     </button>
                   );

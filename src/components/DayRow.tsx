@@ -1,4 +1,5 @@
 import { Plus } from "lucide-react";
+import type { ReactNode } from "react";
 import type { EventRow } from "@/lib/events";
 import { EventCard } from "./EventCard";
 import {
@@ -18,6 +19,7 @@ type Props = {
   canEdit?: boolean;
   onAdd: (iso: string) => void;
   onOpen: (event: EventRow) => void;
+  children?: ReactNode;
 };
 
 export function DayRow({
@@ -28,6 +30,7 @@ export function DayRow({
   canEdit = false,
   onAdd,
   onOpen,
+  children,
 }: Props) {
   return (
     <section id={`day-${iso}`} className="day-row" aria-label={formatDayMonth(iso)}>
@@ -66,6 +69,7 @@ export function DayRow({
             ))}
           </div>
         ) : null}
+        {children}
       </div>
     </section>
   );

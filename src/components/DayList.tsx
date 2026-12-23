@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { EventRow } from "@/lib/events";
 import { WEEKDAYS_SHORT, dayNumber, formatDayMonth, weekdayIndex } from "@/lib/date-utils";
 import { cn } from "@/lib/utils";
@@ -10,6 +11,8 @@ type Props = {
   canEdit: boolean;
   onAdd: (iso: string) => void;
   onOpen: (event: EventRow) => void;
+  /** Shown under today's events. */
+  todayNote?: ReactNode;
 };
 
 type Block = { kind: "day"; iso: string } | { kind: "free"; days: string[] };
@@ -29,7 +32,7 @@ function toBlocks(days: string[], eventsByDay: Map<string, EventRow[]>, todayIso
   return blocks;
 }
 
-export function DayList({ days, eventsByDay, todayIso, canEdit, onAdd, onOpen }: Props) {
+export function DayList({ days, eventsByDay, todayIso, canEdit, onAdd, onOpen, todayNote }: Props) {
   return (
     <div className="day-list">
       {toBlocks(days, eventsByDay, todayIso).map((block) =>
@@ -43,7 +46,9 @@ export function DayList({ days, eventsByDay, todayIso, canEdit, onAdd, onOpen }:
             canEdit={canEdit}
             onAdd={onAdd}
             onOpen={onOpen}
-          />
+          >
+            {block.iso === todayIso ? todayNote : null}
+          </DayRow>
         ) : (
           <section key={block.days[0]} className="day-row day-row-free" aria-label="Дні без подій">
             <p className="pt-3 text-xs font-semibold leading-tight text-muted-foreground">

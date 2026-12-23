@@ -1,15 +1,8 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type FormEvent,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  ArrowRight,
   CalendarDays,
   Check,
   ChevronLeft,
@@ -34,13 +27,21 @@ import {
   type EventRow,
 } from "@/lib/events";
 import { PROJECTS } from "@/lib/projects";
-import { daysInMonth, monthLabel, pluralEvents, todayISO, toISO } from "@/lib/date-utils";
+import {
+  cleanText,
+  daysInMonth,
+  formatDayMonth,
+  monthLabel,
+  pluralEvents,
+  todayISO,
+} from "@/lib/date-utils";
 import { DayList } from "@/components/DayList";
 import { EventCard } from "@/components/EventCard";
 import { EventDetails } from "@/components/EventDetails";
 import { LaunchIntro } from "@/components/LaunchIntro";
 import { MonthGrid } from "@/components/MonthGrid";
 import { ProjectFilter } from "@/components/ProjectFilter";
+import { ProjectLogo } from "@/components/ProjectLogo";
 import { EventSheet } from "@/components/EventSheet";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -113,6 +114,7 @@ function EchoEvents() {
   const [viewing, setViewing] = useState<EventRow | null>(null);
   const [editAfterAuth, setEditAfterAuth] = useState<EventRow | null>(null);
   const [introVisible, setIntroVisible] = useState(true);
+  const [scrollDay, setScrollDay] = useState<string | null>(today);
 
   const days = useMemo(() => daysInMonth(year, month), [year, month]);
   const rangeFrom = days[0] ?? today;
@@ -230,13 +232,18 @@ function EchoEvents() {
 
   const shownCount = monthEvents.filter(matchesProject).length;
 
-  // Open the calendar on today instead of on the 1st of the month.
-  const scrolledToToday = useRef(false);
+  // Scroll once the wanted day is on the page; the calendar itself opens on today.
   useEffect(() => {
-    if (scrolledToToday.current || !monthQuery.isSuccess) return;
-    scrolledToToday.current = true;
-    document.getElementById(`day-${today}`)?.scrollIntoView({ block: "center" });
-  }, [monthQuery.isSuccess, today]);
+    if (!scrollDay) return;
+    const row = document.getElementById(`day-${scrollDay}`);
+    if (!row) return;
+    row.scrollIntoView({ behavior: introVisible ? "auto" : "smooth", block: "center" });
+    setScrollDay(null);
+  }, [scrollDay, introVisible, monthQuery.data, view, tab]);
+
+  // With nothing left this month, today's row points to the next event.
+  const nextEvent = upcoming[0];
+  const showNextEvent = nextEvent && nextEvent.event_date.slice(0, 7) > today.slice(0, 7);
 
   const showCalendar = () => {
     setTerm("");
@@ -248,22 +255,17 @@ function EchoEvents() {
     const d = new Date(year, month + delta, 1);
     setYear(d.getFullYear());
     setMonth(d.getMonth());
+    setScrollDay(null);
     showCalendar();
     window.scrollTo({ top: 0 });
   };
 
-  const goToday = () => {
-    const d = new Date();
-    setYear(d.getFullYear());
-    setMonth(d.getMonth());
+  const goToDay = (iso: string) => {
+    setYear(Number(iso.slice(0, 4)));
+    setMonth(Number(iso.slice(5, 7)) - 1);
     showCalendar();
     setView("days");
-    setTimeout(() => {
-      document.getElementById(`day-${toISO(d)}`)?.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      });
-    }, 120);
+    setScrollDay(iso);
   };
 
   const changeView = (next: "days" | "grid") => {
@@ -338,7 +340,7 @@ function EchoEvents() {
   );
 
   const todayButton = (
-    <button type="button" onClick={goToday} className="bar-button">
+    <button type="button" onClick={() => goToDay(todayISO())} className="bar-button">
       Сьогодні
     </button>
   );
@@ -523,6 +525,24 @@ function EchoEvents() {
                 canEdit={isAuthorized}
                 onAdd={openAdd}
                 onOpen={openEvent}
+                todayNote={
+                  showNextEvent ? (
+                    <button
+                      type="button"
+                      onClick={() => goToDay(nextEvent.event_date)}
+                      className="mt-2 flex w-full items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-left hover:border-foreground"
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold text-muted-foreground">
+                          Наступна: {formatDayMonth(nextEvent.event_date)}
+                        </span>
+                        <span className="line-clamp-2 font-bold">{cleanText(nextEvent.title)}</span>
+                      </span>
+                      <ProjectLogo id={nextEvent.project} />
+                      <ArrowRight className="size-5 shrink-0" />
+                    </button>
+                  ) : null
+                }
               />
             ) : (
               <MonthGrid

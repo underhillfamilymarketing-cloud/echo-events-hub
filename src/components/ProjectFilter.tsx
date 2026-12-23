@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { PROJECTS } from "@/lib/projects";
 import { cn } from "@/lib/utils";
+import { ProjectLogo } from "./ProjectLogo";
 
 type Props = {
   selected: string[];
@@ -43,7 +44,7 @@ export function ProjectFilter({ selected, onToggle, onReset, vertical, counts }:
             style={{ "--p": project.color } as CSSProperties}
             className={cn("project-chip", vertical && "project-chip-row")}
           >
-            <span className="project-dot" aria-hidden />
+            <ProjectLogo id={project.id} />
             <span className="min-w-0 flex-1 truncate text-left">{project.name}</span>
             {vertical && count > 0 ? <span className="tabular-nums">{count}</span> : null}
           </button>
