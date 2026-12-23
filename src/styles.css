@@ -751,6 +751,10 @@
     animation: intro-fade 400ms ease-in 14s reverse forwards; /* only if scripts never start */
   }
 
+  .intro-started {
+    animation: none;
+  }
+
   .intro-clip,
   .intro-sign {
     position: absolute;

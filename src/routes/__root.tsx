@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
+import { INTRO_INIT_SCRIPT } from "@/lib/intro-clip";
 import { storedTheme, THEME_INIT_SCRIPT } from "@/lib/theme";
 
 function NotFoundComponent() {
@@ -121,6 +122,7 @@ function RootShell({ children }: { children: ReactNode }) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: INTRO_INIT_SCRIPT }} />
         <script src="https://telegram.org/js/telegram-web-app.js?63" />
         <HeadContent />
       </head>
