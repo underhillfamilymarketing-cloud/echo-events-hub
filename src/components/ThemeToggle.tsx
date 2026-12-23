@@ -4,7 +4,7 @@ import { currentTheme, setTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 export function ThemeToggle({ showLabel = false }: { showLabel?: boolean }) {
-  const [theme, setLocalTheme] = useState<Theme>("light");
+  const [theme, setLocalTheme] = useState<Theme>("dark");
   useEffect(() => setLocalTheme(currentTheme()), []);
 
   const next: Theme = theme === "dark" ? "light" : "dark";

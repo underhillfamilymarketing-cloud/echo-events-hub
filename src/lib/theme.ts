@@ -3,8 +3,18 @@ export type Theme = "light" | "dark";
 const STORAGE_KEY = "echo-theme";
 const SURFACE: Record<Theme, string> = { light: "#f3f2f9", dark: "#0c0d12" };
 
-/** Runs in <head> before the first paint, so the dark theme never flashes light. */
-export const THEME_INIT_SCRIPT = `try{if(localStorage.getItem("${STORAGE_KEY}")==="dark")document.documentElement.classList.add("dark")}catch(e){}`;
+/** The calendar is dark unless this device has chosen the light theme. */
+export function storedTheme(): Theme {
+  if (typeof window === "undefined") return "dark";
+  try {
+    return localStorage.getItem(STORAGE_KEY) === "light" ? "light" : "dark";
+  } catch {
+    return "dark";
+  }
+}
+
+/** Runs in <head> before the first paint, so the light theme never flashes dark. */
+export const THEME_INIT_SCRIPT = `try{if(localStorage.getItem("${STORAGE_KEY}")==="light")document.documentElement.classList.remove("dark")}catch(e){}`;
 
 export function currentTheme(): Theme {
   return document.documentElement.classList.contains("dark") ? "dark" : "light";
