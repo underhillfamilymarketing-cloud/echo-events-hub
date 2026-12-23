@@ -48,3 +48,9 @@ const map = new Map(PROJECTS.map((p) => [p.id, p]));
 export function getProject(id: string): ProjectDef {
   return map.get(id) ?? { id, name: id, short: id, color: "var(--p-other)" };
 }
+
+/** The venue's own logo, drawn for a white background. */
+export function projectLogo(id: string): string | null {
+  if (id === "echo") return "/icon-192.png";
+  return map.has(id) && id !== "other" ? `/logos/${id}.webp` : null;
+}

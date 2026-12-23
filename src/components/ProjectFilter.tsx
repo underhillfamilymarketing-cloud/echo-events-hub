@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { PROJECTS } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
@@ -6,17 +7,18 @@ type Props = {
   onToggle: (id: string) => void;
   onReset: () => void;
   vertical?: boolean;
+  /** Events per project in the open month. */
+  counts?: Map<string, number>;
 };
 
-export function ProjectFilter({ selected, onToggle, onReset, vertical }: Props) {
+export function ProjectFilter({ selected, onToggle, onReset, vertical, counts }: Props) {
   const all = selected.length === 0;
+  const total = [...(counts?.values() ?? [])].reduce((sum, count) => sum + count, 0);
 
   return (
     <div
       className={cn(
-        vertical
-          ? "flex flex-col gap-1.5"
-          : "no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1",
+        vertical ? "flex flex-col gap-0.5" : "no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4",
       )}
     >
       <button
@@ -24,43 +26,26 @@ export function ProjectFilter({ selected, onToggle, onReset, vertical }: Props) 
         aria-pressed={all}
         data-project-id="all"
         onClick={onReset}
-        className={cn(
-          "project-chip shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
-          vertical && "text-left",
-          all
-            ? "gradient-bg border-transparent text-primary-foreground shadow-glow"
-            : "border-border bg-card text-muted-foreground",
-        )}
+        className={cn("project-chip", vertical && "project-chip-row")}
       >
-        Усі проєкти
+        <span className="flex-1 text-left">Усі проєкти</span>
+        {vertical && total > 0 ? <span className="tabular-nums">{total}</span> : null}
       </button>
-      {PROJECTS.map((p) => {
-        const active = selected.includes(p.id);
+      {PROJECTS.map((project) => {
+        const count = counts?.get(project.id) ?? 0;
         return (
           <button
-            key={p.id}
+            key={project.id}
             type="button"
-            aria-pressed={active}
-            data-project-id={p.id}
-            onClick={() => onToggle(p.id)}
-            style={
-              active
-                ? { backgroundColor: p.color, borderColor: p.color, color: "oklch(0.16 0.03 268)" }
-                : { borderColor: `color-mix(in oklab, ${p.color} 45%, transparent)` }
-            }
-            className={cn(
-              "project-chip flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
-              vertical ? "justify-start text-left" : "",
-              active ? "" : "bg-card text-foreground",
-            )}
+            aria-pressed={selected.includes(project.id)}
+            data-project-id={project.id}
+            onClick={() => onToggle(project.id)}
+            style={{ "--p": project.color } as CSSProperties}
+            className={cn("project-chip", vertical && "project-chip-row")}
           >
-            <span
-              className="size-2 shrink-0 rounded-full"
-              style={{ backgroundColor: active ? "oklch(0.16 0.03 268)" : p.color }}
-            />
-            <span className="project-chip-label max-w-[13rem] truncate whitespace-nowrap">
-              {p.name}
-            </span>
+            <span className="project-dot" aria-hidden />
+            <span className="min-w-0 flex-1 truncate text-left">{project.name}</span>
+            {vertical && count > 0 ? <span className="tabular-nums">{count}</span> : null}
           </button>
         );
       })}

@@ -1,3 +1,5 @@
+import { syncSurfaceColor } from "./theme";
+
 type TelegramSafeAreaInset = {
   top?: number;
   bottom?: number;
@@ -29,8 +31,6 @@ declare global {
   }
 }
 
-const TELEGRAM_SURFACE_COLOR = "#0d1024";
-
 export function prepareTelegramMiniApp(): (() => void) | undefined {
   const webApp = window.Telegram?.WebApp;
   if (!webApp) return;
@@ -51,9 +51,7 @@ export function prepareTelegramMiniApp(): (() => void) | undefined {
   const maximize = () => {
     try {
       webApp.expand?.();
-      webApp.setHeaderColor?.(TELEGRAM_SURFACE_COLOR);
-      webApp.setBackgroundColor?.(TELEGRAM_SURFACE_COLOR);
-      webApp.setBottomBarColor?.(TELEGRAM_SURFACE_COLOR);
+      syncSurfaceColor();
 
       if (!webApp.isFullscreen) webApp.requestFullscreen?.();
     } catch {

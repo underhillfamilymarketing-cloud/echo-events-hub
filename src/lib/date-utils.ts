@@ -77,3 +77,43 @@ export function formatTime(t: string | null): string | null {
 export function monthLabel(year: number, month: number): string {
   return `${MONTHS[month]} ${year}`;
 }
+
+/** "6 грудня" */
+export function formatDayMonth(iso: string): string {
+  const d = new Date(`${iso}T00:00:00`);
+  return `${d.getDate()} ${MONTHS_GEN[d.getMonth()]}`;
+}
+
+export function weekdayFull(iso: string): string {
+  return WEEKDAYS_FULL[new Date(`${iso}T00:00:00`).getDay()] ?? "";
+}
+
+/** "1 подія", "3 події", "5 подій" */
+export function pluralEvents(count: number): string {
+  if (count === 0) return "Немає подій";
+  const tens = count % 100;
+  const ones = count % 10;
+  if (ones === 1 && tens !== 11) return `${count} подія`;
+  if (ones >= 2 && ones <= 4 && (tens < 12 || tens > 14)) return `${count} події`;
+  return `${count} подій`;
+}
+
+const ENTITIES: Record<string, string> = {
+  "&laquo;": "«",
+  "&raquo;": "»",
+  "&quot;": '"',
+  "&#39;": "'",
+  "&nbsp;": " ",
+  "&ndash;": "–",
+  "&mdash;": "—",
+  "&amp;": "&",
+};
+
+/** Imported events sometimes carry raw HTML entities, e.g. "&laquo;". */
+export function cleanText(text: string): string {
+  return text.replace(/&(?:laquo|raquo|quot|#39|nbsp|ndash|mdash|amp);/g, (m) => ENTITIES[m] ?? m);
+}
+
+export function safeHttpUrl(value: string | null): string | null {
+  return value && /^https?:\/\//i.test(value) ? value : null;
+}

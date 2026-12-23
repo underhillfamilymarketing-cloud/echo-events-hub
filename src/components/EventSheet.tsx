@@ -116,16 +116,16 @@ export function EventSheet({ open, onOpenChange, date, event, onSaved }: Props) 
 
   const canSave = Boolean(form.title.trim() && form.event_date && !saving);
   const fieldClass =
-    "event-editor-field w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/30";
-  const labelClass = "mb-1.5 block text-xs font-medium text-muted-foreground";
+    "event-editor-field w-full rounded-xl border border-input bg-background px-3.5 py-2.5 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/30";
+  const labelClass = "mb-1.5 block text-sm font-bold";
 
   return (
     <>
       {open ? (
-        <div className="event-editor-shell fixed inset-0 z-50 flex items-end justify-center px-3 pt-safe sm:items-center sm:p-4">
+        <div className="event-editor-shell fixed inset-0 z-50 flex items-end justify-center pt-safe sm:items-center sm:p-4">
           <button
             type="button"
-            className="absolute inset-0 bg-background/80 backdrop-blur-sm"
+            className="absolute inset-0 bg-scrim"
             onClick={() => onOpenChange(false)}
             aria-label="Закрити форму"
           />
@@ -134,16 +134,17 @@ export function EventSheet({ open, onOpenChange, date, event, onSaved }: Props) 
             role="dialog"
             aria-modal="true"
             aria-labelledby="event-editor-title"
+            onKeyDown={(e) => e.key === "Escape" && onOpenChange(false)}
             className="event-editor-panel relative flex max-h-[92dvh] w-full max-w-md flex-col rounded-t-2xl border border-border bg-card shadow-2xl sm:rounded-2xl"
           >
             <div className="event-editor-header flex shrink-0 items-center justify-between border-b border-border px-5 py-4">
-              <h2 id="event-editor-title" className="font-display text-base font-semibold">
+              <h2 id="event-editor-title" className="text-xl font-extrabold">
                 {event ? "Редагувати подію" : "Нова подія"}
               </h2>
               <button
                 type="button"
                 onClick={() => onOpenChange(false)}
-                className="grid size-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:text-foreground"
+                className="-mr-2 grid size-10 place-items-center rounded-full hover:bg-elevated"
                 aria-label="Закрити"
               >
                 <X className="size-4" />

@@ -1,9 +1,18 @@
-import { Clock, MapPin, Link2 } from "lucide-react";
+import { Link2, MapPin } from "lucide-react";
+import type { CSSProperties } from "react";
 import type { EventRow } from "@/lib/events";
 import { getProject } from "@/lib/projects";
-import { formatTime } from "@/lib/date-utils";
+import { cleanText, formatLongDate, formatTime } from "@/lib/date-utils";
+import { cn } from "@/lib/utils";
 
-export function EventCard({ event, onClick }: { event: EventRow; onClick: () => void }) {
+type Props = {
+  event: EventRow;
+  onClick: () => void;
+  /** Show the date, for lists that are not grouped by day. */
+  showDate?: boolean;
+};
+
+export function EventCard({ event, onClick, showDate = false }: Props) {
   const project = getProject(event.project);
   const time = formatTime(event.event_time);
 
@@ -11,40 +20,28 @@ export function EventCard({ event, onClick }: { event: EventRow; onClick: () => 
     <button
       type="button"
       onClick={onClick}
-      className="event-card group flex w-full items-stretch gap-3 rounded-xl bg-elevated p-3 text-left transition-transform active:scale-[0.985]"
+      style={{ "--p": project.color } as CSSProperties}
+      className={cn("event-card", showDate && "event-card-dated")}
     >
-      <span
-        className="w-1 shrink-0 rounded-full"
-        style={{ backgroundColor: project.color }}
-        aria-hidden
-      />
-      <span className="min-w-0 flex-1">
-        <span className="event-card-title-row flex items-baseline gap-2">
-          {time && (
-            <span className="event-time-badge shrink-0 rounded-full px-2.5 py-1 font-display text-sm font-bold tabular-nums text-foreground">
-              {time}
-            </span>
-          )}
-          <span className="min-w-0 flex-1 truncate text-[0.95rem] font-semibold leading-snug">
-            {event.title}
-          </span>
+      <span className="event-card-when">
+        {showDate ? <span>{formatLongDate(event.event_date)}</span> : null}
+        <span className={showDate ? "font-semibold" : ""}>{time ?? "Без часу"}</span>
+      </span>
+      <span className="min-w-0">
+        <span className="line-clamp-3 text-base font-bold leading-snug [overflow-wrap:anywhere]">
+          {cleanText(event.title)}
         </span>
-        <span className="event-card-meta mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          <span className="font-medium" style={{ color: project.color }}>
-            {project.name}
-          </span>
-          {!time && (
-            <span className="inline-flex items-center gap-1">
-              <Clock className="size-3" /> Без часу
+        <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <span className="project-ink font-bold">{project.name}</span>
+          {event.location ? (
+            <span className="inline-flex min-w-0 max-w-full items-center gap-1 text-foreground/75">
+              <MapPin className="size-3.5 shrink-0" />
+              <span className="truncate">{cleanText(event.location)}</span>
             </span>
-          )}
-          {event.location && (
-            <span className="inline-flex min-w-0 items-center gap-1">
-              <MapPin className="size-3 shrink-0" />
-              <span className="truncate">{event.location}</span>
-            </span>
-          )}
-          {event.link && <Link2 className="size-3" />}
+          ) : null}
+          {event.link ? (
+            <Link2 className="size-3.5 text-foreground/75" aria-label="Є посилання" />
+          ) : null}
         </span>
       </span>
     </button>

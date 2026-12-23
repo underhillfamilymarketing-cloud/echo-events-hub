@@ -1,76 +1,72 @@
 import { Plus } from "lucide-react";
 import type { EventRow } from "@/lib/events";
 import { EventCard } from "./EventCard";
-import { dayNumber, weekdayIndex, WEEKDAYS_SHORT } from "@/lib/date-utils";
+import {
+  dayNumber,
+  formatDayMonth,
+  pluralEvents,
+  weekdayIndex,
+  WEEKDAYS_SHORT,
+} from "@/lib/date-utils";
 import { cn } from "@/lib/utils";
 
 type Props = {
   iso: string;
   events: EventRow[];
   isToday: boolean;
+  isPast?: boolean;
   canEdit?: boolean;
   onAdd: (iso: string) => void;
   onOpen: (event: EventRow) => void;
 };
 
-export function DayRow({ iso, events, isToday, canEdit = false, onAdd, onOpen }: Props) {
-  const wd = weekdayIndex(iso);
-  const weekend = wd >= 5;
-
+export function DayRow({
+  iso,
+  events,
+  isToday,
+  isPast = false,
+  canEdit = false,
+  onAdd,
+  onOpen,
+}: Props) {
   return (
-    <section
-      id={`day-${iso}`}
-      className={cn(
-        "day-card rounded-2xl border bg-card p-3 shadow-soft transition-colors sm:p-4",
-        isToday ? "border-today/60" : "border-border/60",
-      )}
-    >
-      <header className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
-        <div
-          className={cn(
-            "day-number grid size-12 shrink-0 place-items-center rounded-xl",
-            isToday ? "gradient-bg text-primary-foreground shadow-glow" : "bg-elevated",
-          )}
-        >
-          <span className="font-display text-lg font-bold leading-none tabular-nums">
-            {dayNumber(iso)}
-          </span>
-        </div>
-        <div className="min-w-0">
-          <p
-            className={cn(
-              "truncate text-sm font-semibold",
-              weekend && !isToday ? "text-muted-foreground" : "",
-            )}
-          >
-            {WEEKDAYS_SHORT[wd]}
-            {isToday && <span className="ml-2 text-xs font-bold text-today">Сьогодні</span>}
-          </p>
-          <p className="truncate text-xs text-muted-foreground">
-            {events.length > 0 ? `${events.length} подій` : "Немає подій"}
-          </p>
-        </div>
-        {canEdit ? (
-          <button
-            type="button"
-            onClick={() => onAdd(iso)}
-            aria-label="Додати подію"
-            className="day-add-button grid size-11 shrink-0 place-items-center rounded-xl bg-elevated text-muted-foreground transition-colors active:bg-accent"
-          >
-            <Plus className="size-5" />
-          </button>
-        ) : (
-          <span className="size-11 shrink-0" aria-hidden />
-        )}
+    <section id={`day-${iso}`} className="day-row" aria-label={formatDayMonth(iso)}>
+      <header className={cn("day-date", isPast && "text-muted-foreground")}>
+        <span className={cn("day-number", isToday && "day-number-today")}>{dayNumber(iso)}</span>
+        <span className="text-sm font-bold">{WEEKDAYS_SHORT[weekdayIndex(iso)]}</span>
       </header>
 
-      {events.length > 0 && (
-        <div className="mt-3 flex flex-col gap-2">
-          {events.map((e) => (
-            <EventCard key={e.id} event={e} onClick={() => onOpen(e)} />
-          ))}
+      <div className="min-w-0">
+        <div
+          className={cn(
+            "flex min-h-11 items-center justify-between gap-3",
+            events.length === 1 && !isToday && !canEdit && "hidden",
+          )}
+        >
+          <p className="text-sm font-semibold text-muted-foreground">
+            {isToday ? <span className="mr-2 font-extrabold text-today">Сьогодні</span> : null}
+            {pluralEvents(events.length)}
+          </p>
+          {canEdit ? (
+            <button
+              type="button"
+              onClick={() => onAdd(iso)}
+              aria-label="Додати подію"
+              title="Додати подію"
+              className="grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-card hover:border-foreground"
+            >
+              <Plus className="size-5" />
+            </button>
+          ) : null}
         </div>
-      )}
+        {events.length > 0 ? (
+          <div className="mt-1 flex flex-col gap-2">
+            {events.map((event) => (
+              <EventCard key={event.id} event={event} onClick={() => onOpen(event)} />
+            ))}
+          </div>
+        ) : null}
+      </div>
     </section>
   );
 }
