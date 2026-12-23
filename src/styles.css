@@ -412,6 +412,13 @@
     border-top: 1px solid var(--border);
   }
 
+  /* On phones a day opens a bit above the middle, so what comes next is visible too. */
+  @media (max-width: 767px) {
+    .day-row {
+      scroll-margin-bottom: 12rem;
+    }
+  }
+
   .day-list > .day-row:first-child {
     border-top: 0;
   }

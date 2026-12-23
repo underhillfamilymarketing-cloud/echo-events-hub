@@ -29,6 +29,7 @@ import {
 import { PROJECTS } from "@/lib/projects";
 import {
   cleanText,
+  dayNumber,
   daysInMonth,
   formatDayMonth,
   monthLabel,
@@ -237,13 +238,14 @@ function EchoEvents() {
     if (!scrollDay) return;
     const row = document.getElementById(`day-${scrollDay}`);
     if (!row) return;
-    row.scrollIntoView({ behavior: introVisible ? "auto" : "smooth", block: "center" });
+    row.scrollIntoView({ block: "center" });
     setScrollDay(null);
-  }, [scrollDay, introVisible, monthQuery.data, view, tab]);
+  }, [scrollDay, monthQuery.data, view, tab]);
 
-  // With nothing left this month, today's row points to the next event.
+  // With nothing left this month, the list ends with the next event under its own date.
   const nextEvent = upcoming[0];
-  const showNextEvent = nextEvent && nextEvent.event_date.slice(0, 7) > today.slice(0, 7);
+  const showNextEvent =
+    nextEvent && days.includes(today) && nextEvent.event_date.slice(0, 7) > today.slice(0, 7);
 
   const showCalendar = () => {
     setTerm("");
@@ -518,32 +520,40 @@ function EchoEvents() {
                 </button>
               </EmptyState>
             ) : view === "days" ? (
-              <DayList
-                days={days}
-                eventsByDay={eventsByDay}
-                todayIso={today}
-                canEdit={isAuthorized}
-                onAdd={openAdd}
-                onOpen={openEvent}
-                todayNote={
-                  showNextEvent ? (
+              <>
+                <DayList
+                  days={days}
+                  eventsByDay={eventsByDay}
+                  todayIso={today}
+                  canEdit={isAuthorized}
+                  onAdd={openAdd}
+                  onOpen={openEvent}
+                />
+                {showNextEvent ? (
+                  <section className="day-row" aria-label="Наступна подія">
+                    <div className="day-date">
+                      <span className="day-number">{dayNumber(nextEvent.event_date)}</span>
+                      <span className="text-sm font-bold">
+                        {formatDayMonth(nextEvent.event_date).split(" ")[1]?.slice(0, 3)}
+                      </span>
+                    </div>
                     <button
                       type="button"
                       onClick={() => goToDay(nextEvent.event_date)}
-                      className="mt-2 flex w-full items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-left hover:border-foreground"
+                      className="flex w-full min-w-0 items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-left hover:border-foreground"
                     >
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-semibold text-muted-foreground">
-                          Наступна: {formatDayMonth(nextEvent.event_date)}
+                          Наступна подія
                         </span>
                         <span className="line-clamp-2 font-bold">{cleanText(nextEvent.title)}</span>
                       </span>
                       <ProjectLogo id={nextEvent.project} />
                       <ArrowRight className="size-5 shrink-0" />
                     </button>
-                  ) : null
-                }
-              />
+                  </section>
+                ) : null}
+              </>
             ) : (
               <MonthGrid
                 year={year}
